@@ -1,0 +1,283 @@
+--- a/scratch-vm/src/extensions/scratch3_ml2scratch/index.js (ml2scratch @ 1747c6a)
++++ b/scratch-vm/src/extensions/scratch3_ml2scratch/index.js (as built)
+@@ -5,6 +5,48 @@
+ const ml5 = require('ml5');
+ 
+ /**
++ * Poll until a <video> is actually producing frames, then call back. Polling
++ * rather than listening for `loadeddata` is deliberate: after a camera restart
++ * that event has often already fired, and a missed one-shot event would leave
++ * the caller waiting forever. Gives up (and proceeds) after ~6s.
++ * @param {HTMLVideoElement} video - element to watch
++ * @param {Function} callback - called once frames exist, or on timeout
++ */
++const waitForVideoFrames = function (video, callback) {
++    let tries = 0;
++    const check = () => {
++        if (!video || (video.videoWidth > 0 && video.readyState >= 2)) return callback();
++        if (++tries > 50) {
++            console.warn('[cam] video produced no frames after 6s');
++            return callback();
++        }
++        setTimeout(check, 120);
++    };
++    check();
++};
++
++// Prefer WebGL (GPU) for speed; fall back to CPU only when the machine has no
++// WebGL or its driver is broken. Earlier revisions forced CPU unconditionally
++// to be safe on every competition machine, but that made ML2Scratch unusable
++// alongside Handpose/Facemesh in the same project — once ml2scratch is touched,
++// the whole tfjs runtime is on CPU and per-frame CNN inference grinds to a halt.
++// setBackend returns a Promise<boolean>: false means the backend was rejected
++// (e.g. WebGL context creation failed), in which case we explicitly retry CPU.
++if (ml5 && ml5.tf && typeof ml5.tf.setBackend === 'function') {
++  Promise.resolve(ml5.tf.setBackend('webgl'))
++    .then(ok => {
++      if (ok === false) {
++        console.warn('[ml2scratch] WebGL backend unavailable, falling back to CPU');
++        return ml5.tf.setBackend('cpu');
++      }
++    })
++    .catch(e => {
++      console.warn('[ml2scratch] WebGL backend threw, falling back to CPU', e);
++      return ml5.tf.setBackend('cpu').catch(err => console.warn('[ml2scratch] CPU fallback also failed', err));
++    });
++}
++
++/**
+  * Formatter which is used for translating.
+  * When it was loaded as a module, 'formatMessage' will be replaced which is used in the runtime.
+  * @type {Function}
+@@ -198,6 +240,13 @@
+     'zh-cn': '选择一个文件，然后单击上传按钮。',
+     'zh-tw': '選擇一個檔案，然後點擊上傳按鈕'
+   },
++  close: {
++    'ja': '閉じる',
++    'ja-Hira': 'とじる',
++    'en': 'close',
++    'zh-cn': '关闭',
++    'zh-tw': '關閉'
++  },
+   confirm_reset: {
+     'ja': '本当にリセットしてもよろしいですか？',
+     'ja-Hira': 'ほんとうにリセットしてもよろしいですか？',
+@@ -361,7 +410,7 @@
+     dialog.innerHTML = `
+       <html><body>
+       <div>${Message.upload_instruction[this.locale]}</p><input type="file" id="upload-files"><input type="button" value="${Message.upload[this.locale]}" id="upload-button"></div>
+-      <div style="margin-top:10px;display:flex;justify-content:flex-end;"><button id="close" aria-label="close" formnovalidate>閉じる</button></div>
++      <div style="margin-top:10px;display:flex;justify-content:flex-end;"><button id="close" aria-label="close" formnovalidate>${Message.close[this.locale]}</button></div>
+       </body><body>
+     `;
+     this.uploadDialog = dialog;
+@@ -448,6 +497,11 @@
+           opcode: 'whenReceived',
+           text: Message.when_received_block[this.locale],
+           blockType: BlockType.HAT,
++          // Not edge-activated: the runtime's per-frame edge polling spawns a
++          // done-thread every frame, which keeps PROJECT_RUN_STOP from ever
++          // firing and leaves the green flag stuck lit. classify() calls
++          // startHats explicitly instead.
++          isEdgeActivated: false,
+           arguments: {
+             LABEL: {
+               type: ArgumentType.STRING,
+@@ -460,6 +514,7 @@
+           opcode: 'whenReceivedAny',
+           text: Message.when_received_block[this.locale],
+           blockType: BlockType.HAT,
++          isEdgeActivated: false,
+           arguments: {
+             LABEL: {
+               type: ArgumentType.STRING,
+@@ -686,32 +741,70 @@
+     return transparency;
+   }
+ 
++  // this.input is only assigned once enableVideo() resolves; running a
++  // training block before that (slow camera warm-up, camera failure) used to
++  // call infer(null), whose exception escaped into the sequencer and froze
++  // the whole VM step loop (all threads stuck, 30 exceptions/s eating every
++  // input event). Self-heal input from the provider, else skip — and never
++  // let an exception out of a block primitive.
++  //
++  // Re-binding matters after a camera restart too: the element cached here can
++  // be one that was torn down, which still infers happily and yields features
++  // of a black frame — that is how a few training clicks silently poison the
++  // classifier and make the whole model look broken.
++  _liveInput() {
++    // 'stage' input mode uses the canvas; never steal that back to the camera.
++    if (this.input && this.input.tagName !== 'VIDEO') return this.input;
++    const provider = this.runtime.ioDevices.video.provider;
++    const providerVideo = provider && provider.video;
++    if (providerVideo && this.input !== providerVideo) this.input = providerVideo;
++    if (!this.input) this.input = providerVideo || this.canvas;
++    return this.input;
++  }
++
++  // Resolves with an input that is actually producing pixels, or null.
++  _readyInput() {
++    return new Promise(resolve => {
++      const input = this._liveInput();
++      if (!input) return resolve(null);
++      if (input.tagName !== 'VIDEO') return resolve(input);
++      waitForVideoFrames(input, () => resolve(input.videoWidth > 0 ? input : null));
++    });
++  }
++
++  // Returns a promise: the VM waits on it, so a training block held during
++  // camera warm-up captures a real frame instead of a black one.
++  _addExampleSafe(label) {
++    return this._readyInput().then(input => {
++      if (!input) {
++        console.warn('[ml2scratch] camera has no picture yet — this sample was skipped');
++        return;
++      }
++      try {
++        this.firstTrainingWarning();
++        let features = this.featureExtractor.infer(input);
++        this.knnClassifier.addExample(features, label);
++        this.updateCounts();
++      } catch (e) {
++        console.warn('[ml2scratch] training failed:', e && e.message);
++      }
++    });
++  }
++
+   addExample1() {
+-    this.firstTrainingWarning();
+-    let features = this.featureExtractor.infer(this.input);
+-    this.knnClassifier.addExample(features, '1');
+-    this.updateCounts();
++    this._addExampleSafe('1');
+   }
+ 
+   addExample2() {
+-    this.firstTrainingWarning();
+-    let features = this.featureExtractor.infer(this.input);
+-    this.knnClassifier.addExample(features, '2');
+-    this.updateCounts();
++    this._addExampleSafe('2');
+   }
+ 
+   addExample3() {
+-    this.firstTrainingWarning();
+-    let features = this.featureExtractor.infer(this.input);
+-    this.knnClassifier.addExample(features, '3');
+-    this.updateCounts();
++    this._addExampleSafe('3');
+   }
+ 
+   train(args) {
+-    this.firstTrainingWarning();
+-    let features = this.featureExtractor.infer(this.input);
+-    this.knnClassifier.addExample(features, args.LABEL);
+-    this.updateCounts();
++    this._addExampleSafe(args.LABEL);
+   }
+ 
+   trainAny(args) {
+@@ -899,7 +992,12 @@
+     if (state === 'off') {
+       this.runtime.ioDevices.video.disableVideo();
+     } else {
+-      this.runtime.ioDevices.video.enableVideo().then(() => { this.input = this.runtime.ioDevices.video.provider.video });
++      // enableVideo() can resolve before the (possibly brand new) element is
++      // producing pixels, so bind through _readyInput rather than grabbing
++      // provider.video straight away.
++      this.runtime.ioDevices.video.enableVideo().then(() => this._readyInput()).then(input => {
++        if (!input) console.warn('[ml2scratch] camera restarted but produced no frames');
++      });
+       this.runtime.ioDevices.video.mirror = state === "on";
+     }
+   }
+@@ -955,17 +1053,73 @@
+   }
+ 
+   classify() {
++    // Skip this round only while the user is ACTIVELY typing (last keystroke
++    // in a text field < 1.5s ago) so inference doesn't eat their input events.
++    // A focus-based guard is wrong here: focus lingers in sprite fields after
++    // editing, which would silently freeze classification forever.
++    if (!window.__editTsHooked) {
++      window.__editTsHooked = true;
++      window.__lastEditTs = window.__lastEditTs || 0;
++      document.addEventListener('keydown', ev => {
++        const t = ev.target;
++        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) {
++          window.__lastEditTs = Date.now();
++        }
++      }, true);
++    }
++    if (window.__lastEditTs && Date.now() - window.__lastEditTs < 1500) return;
++
+     let numLabels = this.knnClassifier.getNumLabels();
+     if (numLabels == 0) return;
+ 
+-    let features = this.featureExtractor.infer(this.input);
++    const input = this._liveInput();
++    if (!input) return;
++    // A frameless video infers to a black frame and would report a confident,
++    // meaningless label; skip the round and pick it up when frames arrive.
++    if (input.tagName === 'VIDEO' && !(input.videoWidth > 0)) return;
++
++    let features;
++    try {
++      features = this.featureExtractor.infer(input);
++    } catch (e) {
++      console.warn('[ml2scratch] classify skipped:', e && e.message);
++      return;
++    }
+     this.knnClassifier.classify(features, (err, result) => {
+       if (err) {
+         console.error(err);
+       } else {
+         this.label = this.getTopConfidenceLabel(result.confidencesByLabel);
+         this.when_received = true;
+-        this.when_received_arr[this.label] = true
++        this.when_received_arr[this.label] = true;
++        // Fire hats on every classify tick (upstream ml2scratch semantics —
++        // lessons rely on a continuously recognized label re-running its
++        // script), but only when some hat script actually matches the label
++        // (or is the localized "any" option / whenReceivedAny). Firing with
++        // no matching script would spawn threads that retire instantly yet
++        // still blink the green flag and stop button for one frame.
++        const L = String(this.label).toUpperCase();
++        let fireReceived = false;
++        let fireAny = false;
++        try {
++          this.runtime.allScriptsByOpcodeDo('ml2scratch_whenReceived', script => {
++            const fields = script.fieldsOfInputs;
++            for (const k in fields) {
++              const v = String(fields[k].value);
++              // non-numeric menu value = the localized "any" option
++              if (v === L || !/^[0-9]+$/.test(v)) fireReceived = true;
++            }
++          });
++          this.runtime.allScriptsByOpcodeDo('ml2scratch_whenReceivedAny', () => {
++            fireAny = true;
++          });
++        } catch (e) {
++          // API mismatch — degrade to unconditional firing rather than dead hats
++          fireReceived = true;
++          fireAny = true;
++        }
++        if (fireReceived) this.runtime.startHats('ml2scratch_whenReceived');
++        if (fireAny) this.runtime.startHats('ml2scratch_whenReceivedAny');
+       }
+     });
+   }
+@@ -1095,7 +1249,10 @@
+ 
+   firstTrainingWarning() {
+     if (this.firstTraining) {
+-      alert(Message.first_training_warning[this.locale]);
++      // NOT alert(): a modal freezes the whole renderer (camera loop included)
++      // until dismissed, and if it renders behind the window the app looks
++      // completely dead mid-lesson. Same reason handpose's alert was removed.
++      console.log('[ml2scratch] ' + Message.first_training_warning[this.locale]);
+       this.firstTraining = false;
+     }
+   }

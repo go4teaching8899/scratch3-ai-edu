@@ -1,0 +1,30 @@
+node_modules/
+dist/
+
+# patch inputs are tracked; anything else under backups/ is not
+backups/*
+!backups/lib.min.js.bak-pre143
+!backups/lib.min.js.bak-pre142b
+!backups/lib.min.js.bak-147-micfix
+
+# runtime libraries, models and the Scratch asset library are not in this repository (see SOURCE.md)
+app/cdn/
+app/static/
+app/*.bak*
+app/handtest*
+
+# never commit projects, reports, media, keys or local data
+*.sb3
+*.sb2
+*.docx
+*.csv
+*.zip
+*.log
+*.png
+*.jpg
+*.key
+*.pem
+.env
+Scratch3-AI-Edu-updates/
+Scratch3-AI-Edu-autosave/
+examples_sb3/

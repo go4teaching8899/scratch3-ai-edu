@@ -1,0 +1,74 @@
+{
+    "name": "scratch3-ai-edu",
+    "version": "1.4.7-beta",
+    "description": "Scratch3 + AI 教育版 (Offline Portable)",
+    "author": "Scratch3-AI-Edu contributors",
+    "license": "AGPL-3.0-only",
+    "main": "main.js",
+    "scripts": {
+        "start": "electron .",
+        "dist": "electron-builder --win portable",
+        "dist:dir": "electron-builder --win dir",
+        "dist:mac": "electron-builder --mac zip --x64 --arm64",
+        "dist:all": "electron-builder --win portable --mac zip --x64 --arm64"
+    },
+    "devDependencies": {
+        "@electron/fuses": "1.8.0",
+        "electron": "33.2.1",
+        "electron-builder": "25.1.8"
+    },
+    "build": {
+        "appId": "io.github.scratch3-ai-edu",
+        "productName": "Scratch3-AI-Edu",
+        "copyright": "Scratch3-AI-Edu contributors",
+        "afterPack": "./tools/flip-fuses.js",
+        "directories": {
+            "output": "dist",
+            "buildResources": "."
+        },
+        "files": [
+            "main.js",
+            "preload.js",
+            "update-check.js",
+            "autosave-store.js",
+            "crash-log.js",
+            "competition-guard.js",
+            "icon.ico",
+            "app/**/*",
+            "!app/lib.min.js.bak*",
+            "!app/handtest*",
+            "!app/cdn/alt-models/lib/**",
+            "!app/cdn/alt-models/hands/**",
+            "!app/cdn/alt-models/mobilenet-v2-100/**",
+            "!app/cdn/alt-models/mobilenet-v1-050/**",
+            "!app/cdn/alt-models/tasks-vision/face_landmarker.task",
+            "package.json"
+        ],
+        "asar": true,
+        "compression": "normal",
+        "win": {
+            "target": "portable",
+            "icon": "icon.ico",
+            "artifactName": "Scratch3-AI-Edu-${version}-portable.exe"
+        },
+        "portable": {
+            "artifactName": "Scratch3-AI-Edu-${version}-portable.exe",
+            "requestExecutionLevel": "user",
+            "splashImage": "splash.bmp"
+        },
+        "mac": {
+            "target": [
+                {
+                    "target": "zip",
+                    "arch": [
+                        "x64",
+                        "arm64"
+                    ]
+                }
+            ],
+            "category": "public.app-category.education",
+            "artifactName": "Scratch3-AI-Edu-${version}-${arch}-mac.zip",
+            "identity": null
+        }
+    }
+}
