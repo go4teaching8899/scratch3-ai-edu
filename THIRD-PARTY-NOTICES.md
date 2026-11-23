@@ -59,7 +59,7 @@ Webpack 從 bundle 抽出的全部第三方授權註解在 `app/lib.min.js.LICEN
 | TensorFlow.js | 1.7.4（bundle）；`app/cdn/tfjs/1.3.1/tf.min.js`；`app/cdn/alt-models/lib/tf.min.js`（檔頭 Copyright 2024，版本未確認） | Apache-2.0 | Google LLC | https://github.com/tensorflow/tfjs |
 | @tensorflow-models：mobilenet 2.1.1、knn-classifier 1.2.6、facemesh 0.0.3、handpose 0.0.3、posenet 2.2.2、speech-commands 0.3.9 | 如左 | Apache-2.0 | Google LLC | https://github.com/tensorflow/tfjs-models |
 | @teachablemachine/pose | 0.8.6（npm）；`app/cdn/tm-pose/0.8/` | Apache-2.0 | Google | https://github.com/googlecreativelab/teachablemachine-community |
-| MediaPipe tasks-vision（`vision_bundle.mjs` 與 wasm） | 版本未確認 | Apache-2.0 | Google／The MediaPipe Authors | https://github.com/google-ai-edge/mediapipe |
+| MediaPipe tasks-vision（`vision_bundle.mjs` 與 wasm） | 0.10.21（npm `@mediapipe/tasks-vision`） | Apache-2.0 | Google／The MediaPipe Authors | https://github.com/google-ai-edge/mediapipe |
 | `hand_landmarker.task` | float16 | Apache-2.0（依 2021-10 的 model card；把握度中等） | Google | https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker |
 | `face_landmarker.task`（不隨執行檔） | — | 未確認 | Google | 未確認 |
 | MobileNet v1 0.25_224（`app/models/`，在本倉庫內） | — | 推定 Apache-2.0（tfjs-models 的 mobilenet 權重）；逐檔出處未確認 | Google | https://storage.googleapis.com/tfjs-models/tfjs/mobilenet_v1_0.25_224/ |

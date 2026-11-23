@@ -130,7 +130,8 @@ not recorded. The column "1.7.0" says whether the file is packaged into the 1.7.
 |---|---|---|---|
 | Total 全部 | 86 | 180,505,114 | 172.1 MB |
 | With an online URL in the redirect table 轉向表有線上網址 | 43 | 64,912,457 | 61.9 MB |
-| Online URL unconfirmed 線上網址未確認 | 43 | 115,592,657 | 110.2 MB |
+| Official source matched by SHA-256 (tasks-vision) 以 SHA-256 核對過官方來源 | 7 | 31,146,527 | 29.7 MB |
+| Online URL unconfirmed 線上網址未確認 | 36 | 84,446,130 | 80.5 MB |
 | Packaged into the 1.7.0 executables 打包進 1.7.0 執行檔 | 46 | 86,946,575 | 82.9 MB |
 
 | Path under `app/` 路徑 | Bytes | SHA-256 | 1.7.0 | Online URL 線上網址 |
@@ -174,13 +175,13 @@ not recorded. The column "1.7.0" says whether the file is packaged into the 1.7.
 | `cdn/alt-models/mobilenet-v2-100/group1-shard3of4.bin` | 4,194,304 | `b7c206e89fb85fec5fe18a1bf5e0b4aa5d9c502636b60930bf1f1dae58ca9bd1` | no | unconfirmed 未確認 |
 | `cdn/alt-models/mobilenet-v2-100/group1-shard4of4.bin` | 1,373,484 | `109deb891cb50db7dea8c70bfd2e37e0db38de9891f63a8d5f40633645f4017d` | no | unconfirmed 未確認 |
 | `cdn/alt-models/mobilenet-v2-100/model.json` | 86,414 | `62c47d7f217d49a68528ea88d4bbbf1b09d0a13892eeff14b3e41ff6878de099` | no | unconfirmed 未確認 |
-| `cdn/alt-models/tasks-vision/face_landmarker.task` | 3,758,596 | `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff` | no | unconfirmed 未確認 |
-| `cdn/alt-models/tasks-vision/hand_landmarker.task` | 7,819,105 | `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1` | yes | unconfirmed 未確認 |
-| `cdn/alt-models/tasks-vision/vision_bundle.mjs` | 137,735 | `40f4123dfcd75cfa58add046919cc6f52fde66f009ff582997c09ba54c6ba27c` | yes | unconfirmed 未確認 |
-| `cdn/alt-models/tasks-vision/wasm/vision_wasm_internal.js` | 204,284 | `4a97e2520ba506c680ecd6ba6acfb146888afa0e2746d57f205352bc6ebb82eb` | yes | unconfirmed 未確認 |
-| `cdn/alt-models/tasks-vision/wasm/vision_wasm_internal.wasm` | 9,574,032 | `f00ec4731faa23b3e714d00e88d4d10e2df5c0a427d3a2b4ae6e3526fdd14ef7` | yes | unconfirmed 未確認 |
-| `cdn/alt-models/tasks-vision/wasm/vision_wasm_nosimd_internal.js` | 204,137 | `927def7b465c51b86e4b3060f93646aca4e27121f4b8fc0483786e407ea9cf1f` | yes | unconfirmed 未確認 |
-| `cdn/alt-models/tasks-vision/wasm/vision_wasm_nosimd_internal.wasm` | 9,448,638 | `3821ea9b1f7fb8c549ef2a064ef5c85750bf375c545a49fd6eea0df44a95f1f4` | yes | unconfirmed 未確認 |
+| `cdn/alt-models/tasks-vision/face_landmarker.task` | 3,758,596 | `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff` | no | https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task |
+| `cdn/alt-models/tasks-vision/hand_landmarker.task` | 7,819,105 | `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1` | yes | https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task |
+| `cdn/alt-models/tasks-vision/vision_bundle.mjs` | 137,735 | `40f4123dfcd75cfa58add046919cc6f52fde66f009ff582997c09ba54c6ba27c` | yes | https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs |
+| `cdn/alt-models/tasks-vision/wasm/vision_wasm_internal.js` | 204,284 | `4a97e2520ba506c680ecd6ba6acfb146888afa0e2746d57f205352bc6ebb82eb` | yes | https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm/vision_wasm_internal.js |
+| `cdn/alt-models/tasks-vision/wasm/vision_wasm_internal.wasm` | 9,574,032 | `f00ec4731faa23b3e714d00e88d4d10e2df5c0a427d3a2b4ae6e3526fdd14ef7` | yes | https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm/vision_wasm_internal.wasm |
+| `cdn/alt-models/tasks-vision/wasm/vision_wasm_nosimd_internal.js` | 204,137 | `927def7b465c51b86e4b3060f93646aca4e27121f4b8fc0483786e407ea9cf1f` | yes | https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm/vision_wasm_nosimd_internal.js |
+| `cdn/alt-models/tasks-vision/wasm/vision_wasm_nosimd_internal.wasm` | 9,448,638 | `3821ea9b1f7fb8c549ef2a064ef5c85750bf375c545a49fd6eea0df44a95f1f4` | yes | https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm/vision_wasm_nosimd_internal.wasm |
 | `cdn/kaggle/models/google/blazeface/tfJs/default/1/group1-shard1of1.bin` | 401,768 | `60b481ab6c19352673cdb21e02e639f90883db1393ac52d07c7ea4e1e11cb2cd` | yes | https://www.kaggle.com/models/google/blazeface/tfJs/default/1/group1-shard1of1.bin |
 | `cdn/kaggle/models/google/blazeface/tfJs/default/1/model.json` | 64,036 | `7b6bb6f35e5a7899232de51dda8bf514ef9664ca7ec58388c9fecc088c883b58` | yes | https://www.kaggle.com/models/google/blazeface/tfJs/default/1/model.json |
 | `cdn/kaggle/models/google/mobilenet-v1/tfJs/025-224-classification/1/group1-shard1of1.bin` | 1,870,388 | `639c16be6dac70b2350586f503a379396807dcb2df840685bfafe6af2d8ec30f` | yes | https://www.kaggle.com/models/google/mobilenet-v1/tfJs/025-224-classification/1/group1-shard1of1.bin |
@@ -227,7 +228,8 @@ Notes / 備註：
 - `cdn/alt-models/ml2-efficientnet_b0/`、`ml2-resnet50v2/` 是從 Keras Applications 的 ImageNet 權重轉出來的，
   只用於未發布的實驗版；權重的授權未確認。
 - `cdn/alt-models/tasks-vision/` 是 MediaPipe tasks-vision 的 `vision_bundle.mjs`、wasm 與 Google 提供的 `.task` 模型；
-  套件版本與下載網址未確認。上游：https://github.com/google-ai-edge/mediapipe
+  `vision_bundle.mjs` 與 wasm 四個檔是 npm 套件 `@mediapipe/tasks-vision` 0.10.21，兩個 `.task` 是 Google 模型下載站的 float16 第 1 版；
+  2026-11-23 下載後逐檔比對，SHA-256 與上表相同。上游：https://github.com/google-ai-edge/mediapipe
 - `cdn/alt-models/hands/`、`mobilenet-v2-100/`、`lib/` 只用於舊實驗線（腳本不在本倉庫），來源網址未確認。
 - `cdn/tfhub/` 與 `cdn/kaggle/models/mediapipe|google/` 有部分是同一個模型放在兩個路徑（SHA-256 相同）。
 
