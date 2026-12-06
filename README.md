@@ -10,7 +10,7 @@ in programming contests where machines are offline.
 This repository holds the source needed to produce those executables: the Electron shell, the patch
 scripts that generate the release bundle, the tests, and the notices required by the licenses.
 
-The current release is 1.7.0. From 1.7.0 on, the executables are built from this tree.
+The current release is 1.7.1. From 1.7.0 on, the executables are built from this tree.
 
 ## Unofficial build
 
@@ -115,10 +115,12 @@ Requirements: Windows, Node.js 22, and `npm install`.
 
 1. Generate the release bundle:
    ```
-   node patch-169.js app\lib.min.js
+   node patch-171.js app\lib.min.js
    ```
-   The result must have MD5 `650aa14e84ec99adfc9cb289ced92564`. Releases 1.6.9 and 1.7.0 use this same bundle;
-   the changes in 1.7.0 are in the main process (`main.js`, `autosave-store.js`, `crash-log.js`, `competition-guard.js`), the packaging hook `tools/flip-fuses.js`, the license page and the icon.
+   The result must have MD5 `49ff00c4dca0cca7ff095dd09438d3b6`. `patch-171.js` is the 1.6.9／1.7.0 bundle
+   (`node patch-169.js`, MD5 `650aa14e84ec99adfc9cb289ced92564`) plus a fix in ML2Scratch: a label given as a number
+   (a variable changed with "change by 1", or the result of arithmetic) is now treated as the same label as its text form.
+   The changes in 1.7.0 are in the main process (`main.js`, `autosave-store.js`, `crash-log.js`, `competition-guard.js`), the packaging hook `tools/flip-fuses.js`, the license page and the icon.
 2. Edit `package.json`: set `version`, add `displayVersion` and `buildDate`, set the two `artifactName`
    entries, and for the teaching edition add `"teachingEdition": true`. The exact fields are listed in
    SOURCE.md, section 7.

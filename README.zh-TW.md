@@ -9,7 +9,7 @@ Scratch3-AI-Edu 是 Scratch 3 編輯器的 Windows 離線 portable 版，內建�
 本倉庫放的是產生這些執行檔所需的原始碼：Electron 外殼、產生釋出版 bundle 的 patch 腳本、測試，
 以及各授權要求的聲明文件。
 
-目前的釋出版是 1.7.0。1.7.0 起執行檔由本樹建置。
+目前的釋出版是 1.7.1。1.7.0 起執行檔由本樹建置。
 
 ## 非官方版本
 
@@ -95,9 +95,11 @@ Scratch3-AI-Edu 是 Scratch 3 編輯器的 Windows 離線 portable 版，內建�
 
 1. 產生釋出版 bundle：
    ```
-   node patch-169.js app\lib.min.js
+   node patch-171.js app\lib.min.js
    ```
-   產出的 MD5 必須是 `650aa14e84ec99adfc9cb289ced92564`。1.6.9 與 1.7.0 用的是同一份 bundle；
+   產出的 MD5 必須是 `49ff00c4dca0cca7ff095dd09438d3b6`。`patch-171.js` 是 1.6.9／1.7.0 的 bundle
+   （`node patch-169.js`，MD5 `650aa14e84ec99adfc9cb289ced92564`）再加 ML2Scratch 的一項修正：標籤是數字型別時
+   （變數用「變數改變 1」或運算得到），與同樣內容的文字當成同一個標籤。
    1.7.0 的改動在主程序（`main.js`、`autosave-store.js`、`crash-log.js`、`competition-guard.js`）、打包掛勾 `tools/flip-fuses.js`、授權頁與圖示。
 2. 改 `package.json`：設 `version`，加 `displayVersion` 與 `buildDate`，改兩處 `artifactName`；教學版另加 `"teachingEdition": true`。
    確切欄位列在 SOURCE.md 第 7 節。
