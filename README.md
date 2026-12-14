@@ -10,7 +10,7 @@ in programming contests where machines are offline.
 This repository holds the source needed to produce those executables: the Electron shell, the patch
 scripts that generate the release bundle, the tests, and the notices required by the licenses.
 
-The current release is 1.7.1. From 1.7.0 on, the executables are built from this tree.
+The current release is 1.7.2. From 1.7.0 on, the executables are built from this tree.
 
 ## Unofficial build
 
@@ -115,11 +115,15 @@ Requirements: Windows, Node.js 22, and `npm install`.
 
 1. Generate the release bundle:
    ```
-   node patch-171.js app\lib.min.js
+   node patch-172.js app\lib.min.js
    ```
-   The result must have MD5 `49ff00c4dca0cca7ff095dd09438d3b6`. `patch-171.js` is the 1.6.9／1.7.0 bundle
-   (`node patch-169.js`, MD5 `650aa14e84ec99adfc9cb289ced92564`) plus a fix in ML2Scratch: a label given as a number
-   (a variable changed with "change by 1", or the result of arithmetic) is now treated as the same label as its text form.
+   The result must have MD5 `dac88f3394f6c4d223ff80958ef3c980`. `patch-172.js` runs `patch-171.js` (the 1.7.1 bundle, MD5 `49ff00c4dca0cca7ff095dd09438d3b6`:
+   the 1.6.9／1.7.0 bundle from `patch-169.js`, MD5 `650aa14e84ec99adfc9cb289ced92564`, plus the ML2Scratch fix that treats a label given
+   as a number as the same label as its text form) and adds two more ML2Scratch fixes: the "count of label [ ]" block
+   no longer throws before any example exists, and only one classification timer runs at a time, so turning
+   classification off really stops it.
+   1.7.2 also changes the main process: F12 no longer opens DevTools in either edition, and the portable build sets
+   the dates of its unpacked files to the start time (`unpacked-files.js`).
    The changes in 1.7.0 are in the main process (`main.js`, `autosave-store.js`, `crash-log.js`, `competition-guard.js`), the packaging hook `tools/flip-fuses.js`, the license page and the icon.
 2. Edit `package.json`: set `version`, add `displayVersion` and `buildDate`, set the two `artifactName`
    entries, and for the teaching edition add `"teachingEdition": true`. The exact fields are listed in
@@ -156,7 +160,7 @@ The end-to-end acceptance scripts that drive a built executable are not part of 
 
 | Path | Contents |
 |---|---|
-| `main.js`, `preload.js`, `update-check.js`, `autosave-store.js`, `crash-log.js`, `competition-guard.js` | Electron main process: local static server, GPU rule, memory limit, F2 report window, autosave, optional update check |
+| `main.js`, `preload.js`, `update-check.js`, `autosave-store.js`, `crash-log.js`, `competition-guard.js`, `unpacked-files.js` | Electron main process: local static server, GPU rule, memory limit, F2 report window, autosave, optional update check |
 | `app/` | Web application: `lib.min.js` (bundle), HTML pages, benchmark (`benchmark-*.js`), `hand-worker.js`, `update-overlay.js`, bundled models, license page |
 | `patch-*.js` | Scripts that generate release bundles from the base bundles |
 | `backups/` | Base bundles used as patch input |

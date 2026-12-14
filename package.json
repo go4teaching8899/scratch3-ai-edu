@@ -33,6 +33,7 @@
             "autosave-store.js",
             "crash-log.js",
             "competition-guard.js",
+            "unpacked-files.js",
             "icon.ico",
             "app/**/*",
             "!app/lib.min.js.bak*",

@@ -8,12 +8,12 @@ included, what is only referenced, and what is not yet confirmed.
 
 ## 1. Overview / 概要
 
-**EN.** The application is an Electron shell (`main.js`, `preload.js`, `update-check.js`, `autosave-store.js`, `crash-log.js`, `competition-guard.js`)
+**EN.** The application is an Electron shell (`main.js`, `preload.js`, `update-check.js`, `autosave-store.js`, `crash-log.js`, `competition-guard.js`, `unpacked-files.js`)
 around a web bundle (`app/`). The main bundle `app/lib.min.js` is a webpack build of scratch-gui with the
 Stretch3 AI extensions compiled in. Release bundles are not built from source each time: they are produced
 by applying the patch scripts `patch-*.js` to base bundles kept in `backups/`.
 
-**中文。** 程式是 Electron 外殼（`main.js`、`preload.js`、`update-check.js`、`autosave-store.js`、`crash-log.js`、`competition-guard.js`）加上網頁 bundle（`app/`）。
+**中文。** 程式是 Electron 外殼（`main.js`、`preload.js`、`update-check.js`、`autosave-store.js`、`crash-log.js`、`competition-guard.js`、`unpacked-files.js`）加上網頁 bundle（`app/`）。
 主 bundle `app/lib.min.js` 是 scratch-gui 連同 Stretch3 AI 擴充一起用 webpack 編出來的。各釋出版的 bundle
 不是每次從原始碼重編，而是用 `patch-*.js` 對 `backups/` 裡的基底 bundle 做修補產生。
 
@@ -77,6 +77,7 @@ a model, and camera re-attachment after the camera is turned off and on.
 | `app/lib.min.js` (as committed 倉庫裡的版本) | 22,945,081 | `bf8f9d325472ae55a6612b58d8c80041` | 同上 | 建置後還原用的基準，不是釋出版 |
 | output of `node patch-169.js` (1.6.9／1.7.0 bundle，不在倉庫裡，可重新產生) | — | `650aa14e84ec99adfc9cb289ced92564` | — | 1.6.9 與 1.7.0 釋出版 bundle（兩版用同一份） |
 | output of `node patch-171.js` (1.7.1 bundle，不在倉庫裡，可重新產生) | — | `49ff00c4dca0cca7ff095dd09438d3b6` | — | 1.7.1 釋出版 bundle |
+| output of `node patch-172.js` (1.7.2 bundle，不在倉庫裡，可重新產生) | — | `dac88f3394f6c4d223ff80958ef3c980` | — | 1.7.2 釋出版 bundle |
 
 **EN.** The base bundles are compiled, minified webpack output. They are included so that the release
 bundles can be regenerated; they are not the preferred form for modification of the upstream code.
@@ -100,16 +101,17 @@ backups/lib.min.js.bak-pre142b ─┴─> patch-142d.js  (1.4.2 + camera off/on 
                                                         └─> patch-168.js  (hand worker, save-wait, ML2 data fixes)
                                                               └─> patch-169.js  (.SB3 title, autosave)  = 1.6.9, 1.7.0
                                                                     └─> patch-171.js  (ML2 numeric labels 數字標籤)  = 1.7.1
+                                                                          └─> patch-172.js  (ML2 label count, timer 標籤數量、計時器)  = 1.7.2
 ```
 
 Other lines / 其他線：舊實驗線、候選版與未發布實驗版的 patch 腳本不在本倉庫。
 
-Regenerate and check the 1.7.1 bundle / 重新產生並核對 1.7.1 bundle
-(for 1.6.9／1.7.0 use `patch-169.js` and expect `650aa14e84ec99adfc9cb289ced92564` / 1.6.9／1.7.0 改用 `patch-169.js`，MD5 `650aa14e84ec99adfc9cb289ced92564`)：
+Regenerate and check the 1.7.2 bundle / 重新產生並核對 1.7.2 bundle
+(for 1.7.1 use `patch-171.js` and expect `49ff00c4dca0cca7ff095dd09438d3b6`; for 1.6.9／1.7.0 use `patch-169.js` and expect `650aa14e84ec99adfc9cb289ced92564` / 1.7.1 改用 `patch-171.js`，MD5 `49ff00c4dca0cca7ff095dd09438d3b6`；1.6.9／1.7.0 改用 `patch-169.js`，MD5 `650aa14e84ec99adfc9cb289ced92564`)：
 
 ```
-node patch-171.js app\lib.min.js
-certutil -hashfile app\lib.min.js MD5      (expect 49ff00c4dca0cca7ff095dd09438d3b6)
+node patch-172.js app\lib.min.js
+certutil -hashfile app\lib.min.js MD5      (expect dac88f3394f6c4d223ff80958ef3c980)
 copy /Y backups\lib.min.js.bak-147-micfix app\lib.min.js      (restore the working tree 還原工作樹)
 ```
 
@@ -120,12 +122,12 @@ copy /Y backups\lib.min.js.bak-147-micfix app\lib.min.js      (restore the worki
 application, but are not committed because of their size. `main.js` (`setupModelInterceptor`) redirects
 the listed online URLs to these local copies. The "online URL" column is taken from that redirect table;
 "unconfirmed" means the redirect table has no entry for the file and the original download location was
-not recorded. The column "1.7.0" says whether the file is packaged into the 1.7.0 executables; 1.7.1 packages the same files.
+not recorded. The column "1.7.0" says whether the file is packaged into the 1.7.0 executables; 1.7.1 and 1.7.2 package the same files.
 
 **中文。** `app/cdn/`（擴充原本在執行時才下載的函式庫與模型）與 `app/static/`（Scratch 素材庫與積木圖示）是執行與打包
 所必需的，但因為體積沒有放進倉庫。`main.js` 的 `setupModelInterceptor` 把下表的線上網址轉向這些本機副本；
 「線上網址」欄取自那張轉向表，「未確認」表示轉向表沒有這個檔的項目、當初的下載位置也沒有紀錄。
-「1.7.0」欄表示該檔有沒有被打包進 1.7.0 執行檔；1.7.1 打包的檔相同。
+「1.7.0」欄表示該檔有沒有被打包進 1.7.0 執行檔；1.7.1、1.7.2 打包的檔相同。
 
 ### 6.1 `app/cdn/`
 
@@ -282,10 +284,10 @@ asset named `<md5>.<ext>`. Online, the editor fetches the same files from
 Requirements / 需求：Windows 10 或 11（64 位元）、Node.js 22（開發時用 22.20）、`npm install`（裝 Electron 33.2.1、electron-builder 25.1.8 與 @electron/fuses 1.8.0），
 以及第 6 節的 `app/cdn/`、`app/static/`。
 
-1. Generate the bundle / 產生 bundle：`node patch-171.js app\lib.min.js`
+1. Generate the bundle / 產生 bundle：`node patch-172.js app\lib.min.js`
 2. Edit `package.json` / 改 `package.json`：
-   - `version`：例如 `1.7.1`
-   - 加 `"displayVersion": "1.7.1"`（教學版 `"1.7.1-teaching"`）與 `"buildDate": "YYYY-MM-DD"`
+   - `version`：例如 `1.7.2`
+   - 加 `"displayVersion": "1.7.2"`（教學版 `"1.7.2-teaching"`）與 `"buildDate": "YYYY-MM-DD"`
    - 教學版另加 `"teachingEdition": true`
    - `build.win.artifactName` 與 `build.portable.artifactName` 兩處：比賽版 `Scratch3-AI-Edu-${version}-portable-competition.exe`，
      教學版 `Scratch3-AI-Edu-${version}-portable-teaching.exe`

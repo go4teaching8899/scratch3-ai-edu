@@ -119,6 +119,15 @@ const TEACHING_EDITION = (function () {
     try { return require('./package.json').teachingEdition === true; } catch (e) { return false; }
 })();
 const LIFT_GPU_LOCKS = TEACHING_EDITION;
+
+// 免安裝版的程式本體解壓在 %TEMP%：啟動時把那些檔的日期改成現在（原因見 unpacked-files.js，D-2026-0027）。
+// PORTABLE_EXECUTABLE_DIR 只有免安裝版外殼會設；開發樹與資料夾版不動。
+if (process.platform === 'win32' && app.isPackaged && process.env.PORTABLE_EXECUTABLE_DIR) {
+    try {
+        const dates = require('./unpacked-files.js').refreshFileDates(path.dirname(process.execPath), new Date());
+        console.log('[unpacked-files] refreshed ' + dates.refreshed + ', failed ' + dates.failed);
+    } catch (e) { console.warn('[unpacked-files]', e && e.message); }
+}
 const { classifyGpu } = require('./app/benchmark-device.js');
 // 公平性補強（2026-11-19）：reg／powershell 一律用絕對路徑、不經 cmd（PATH 放假的同名檔沒有用）；
 // 系統資料夾看本程序已載入的 ntdll.dll 在哪裡，不讀環境變數。
@@ -687,8 +696,8 @@ function createWindow(port, splash) {
     // getUserMedia independently and don't release the MediaStream, so the
     // second extension can fail with "device in use" on webcams whose driver
     // refuses concurrent handles. A page reload tears the whole renderer down
-    // and frees every WebGL context and camera handle. F12 brings DevTools
-    // back so students can copy console errors when something misbehaves.
+    // and frees every WebGL context and camera handle. F12 no longer opens
+    // DevTools (D-2026-0027).
     win.webContents.on('before-input-event', (event, input) => {
         if (input.type !== 'keyDown') return;
         const ctrl = input.control || input.meta;
@@ -699,7 +708,7 @@ function createWindow(port, splash) {
             win.webContents.reload();
             event.preventDefault();
         } else if (input.key === 'F12') {
-            win.webContents.toggleDevTools();
+            // 比賽版與教學版都不開開發者工具（D-2026-0027）：誤觸 F12 會蓋住畫面，解壓檔讀不到時整個視窗變成樣式碼文字。
             event.preventDefault();
         } else if (input.key === 'F1') {
             openCredits(port);
