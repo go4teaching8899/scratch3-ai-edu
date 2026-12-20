@@ -5,11 +5,13 @@ const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
 const AutosaveStore = require('./autosave-store.js');
+const OpenProject = require('./open-project.js');
 
 // ---- 1.6.9：當掉紀錄、自動儲存（主程序端）----
 // 自動儲存資料夾：<exe 所在資料夾>\Scratch3-AI-Edu-autosave\<電腦名稱>\（dev 樹在專案目錄，比照 getOverlayRoot）；
 // 不能寫就退回暫存資料夾下同名位置；兩邊都不行回傳 null（自動儲存與當掉紀錄都安靜停用）。
 // SCRATCH_E2E_AUTOSAVE_DIR：自動化測試用，指定首選資料夾（指到不能寫的地方可測退回路線）。
+let WINDOW_NUMBER = null;      // 教學版第二個以上的視窗：2、3、…；第一個是 null
 let autosaveDirCache;
 function getAutosaveDir() {
     if (autosaveDirCache !== undefined) return autosaveDirCache;
@@ -19,7 +21,7 @@ function getAutosaveDir() {
         const found = AutosaveStore.resolveDir({
             preferred: process.env.SCRATCH_E2E_AUTOSAVE_DIR || null,
             baseDir: base,
-            hostname: os.hostname(),
+            hostname: os.hostname() + (WINDOW_NUMBER ? '-window' + WINDOW_NUMBER : ''),   // 教學版多開：各視窗各存各的
             tmpDir: os.tmpdir(),
         });
         autosaveDirCache = found ? found.dir : null;
@@ -81,16 +83,50 @@ const AUTOSAVE_MS = E2E_AUTOSAVE_MS >= 500 ? E2E_AUTOSAVE_MS : 180000;          
 // second instance launch would have both processes fight over the camera and
 // the new one loses ("device in use"). Refuse the second launch and focus the
 // existing window instead.
+//
+// 1.7.3（D-2026-0030）：
+//   - 教學版可以同時開多個（比較作品用）：拿不到鎖也照常啟動，領一個視窗編號（自動儲存資料夾、視窗標題用）。
+//     比賽版維持只能開一個。
+//     免安裝版外殼原本每次都解壓到同一個資料夾，而且解壓前會先清空它：程式開著時再啟動一次，
+//     正在執行那一份的檔案（resources.pak、locales…）會被刪掉，新視窗就變成一堆樣式碼文字，外殼自己也卡住。
+//     package.json 的 portable.unpackDirName 設成 true 之後，每次啟動各自解壓到自己的暫存資料夾。
+//   - 用作品檔啟動（開啟檔案→選這個程式）：啟動參數裡有 .sb3 就載入；比賽版程式已經開著時，
+//     第二次啟動帶來的作品檔交給原視窗載入（有未存內容頁面會先問）。
+const TEACHING_EDITION = (function () {
+    try { return require('./package.json').teachingEdition === true; } catch (e) { return false; }
+})();
+const isExistingFile = (f) => { try { return fs.statSync(f).isFile(); } catch (e) { return false; } };
+const isRunningProcess = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e && e.code === 'EPERM'; } };
+const STARTUP_PROJECT = OpenProject.projectFileFromArgs(process.argv, process.cwd(), isExistingFile);
+let mainWindow = null;
+
+function openProjectInWindow(win, file) {
+    const run = (js) => win.webContents.executeJavaScript(js, true);
+    return OpenProject.openInPage(run, fs.readFileSync, file, { tries: 120, sleep: () => new Promise((r) => setTimeout(r, 500)) })
+        .then((result) => {
+            console.log('[open-project]', result, path.basename(file));
+            if (result !== 'unreadable' && result !== 'timeout') return;
+            dialog.showMessageBox(win, { type: 'warning', title: 'Scratch3 AI 教育版', message: '無法開啟這個作品檔', detail: file, buttons: ['確定'] }).catch(() => {});
+        }).catch(() => {});
+}
+
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
-if (!gotSingleInstanceLock) {
+if (!gotSingleInstanceLock && TEACHING_EDITION) {
+    WINDOW_NUMBER = OpenProject.claimWindowNumber(path.join(os.tmpdir(), 'Scratch3-AI-Edu-windows'), process.pid, isRunningProcess);
+    if (WINDOW_NUMBER === null) app.exit(0);
+    // 瀏覽器資料（快取等）各視窗分開放，才不會互搶同一份
+    else app.setPath('userData', app.getPath('userData') + '-window' + WINDOW_NUMBER);
+} else if (!gotSingleInstanceLock) {
     app.exit(0);
 } else {
-    app.on('second-instance', () => {
-        const [win] = BrowserWindow.getAllWindows();
-        if (win) {
-            if (win.isMinimized()) win.restore();
-            win.focus();
-        }
+    app.on('second-instance', (event, argv, workingDirectory) => {
+        if (TEACHING_EDITION) return;      // 教學版：新的那一個會自己開視窗
+        const win = mainWindow;
+        if (!win || win.isDestroyed()) return;
+        if (win.isMinimized()) win.restore();
+        win.focus();
+        const file = OpenProject.projectFileFromArgs(argv, workingDirectory, isExistingFile);
+        if (file) openProjectInWindow(win, file);
     });
 }
 
@@ -115,9 +151,6 @@ app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion,Re
 // 登錄檔會殘留已拔除裝置的舊條目，不能直接當現況。
 // 教師教學版（2026-10-15）：package.json 帶 teachingEdition 時，三項競賽限制
 // （獨顯封鎖、強制內顯、16GB 上限）全部不套用；比賽版不帶這個欄位。
-const TEACHING_EDITION = (function () {
-    try { return require('./package.json').teachingEdition === true; } catch (e) { return false; }
-})();
 const LIFT_GPU_LOCKS = TEACHING_EDITION;
 
 // 免安裝版的程式本體解壓在 %TEMP%：啟動時把那些檔的日期改成現在（原因見 unpacked-files.js，D-2026-0027）。
@@ -682,7 +715,7 @@ function createWindow(port, splash) {
     // 教學版在標題列與工作列標明身分，現場一眼就能和比賽版分開。頁面每次
     // 改 document.title 都會蓋掉視窗標題，所以攔下來重組。
     if (TEACHING_EDITION) {
-        const markTitle = pageTitle => `【教學版】${pageTitle}`;
+        const markTitle = pageTitle => `【教學版${WINDOW_NUMBER ? '・視窗 ' + WINDOW_NUMBER : ''}】${pageTitle}`;
         win.setTitle(markTitle(win.getTitle()));
         win.on('page-title-updated', (event, pageTitle) => {
             event.preventDefault();
@@ -783,6 +816,8 @@ function createWindow(port, splash) {
     });
 
     win.loadURL(`http://127.0.0.1:${port}/index.html`);
+    mainWindow = win;
+    if (STARTUP_PROJECT) win.webContents.once('did-finish-load', () => { openProjectInWindow(win, STARTUP_PROJECT); });
 
     win.webContents.once('did-finish-load', closeSplash);
     setTimeout(closeSplash, 20000);

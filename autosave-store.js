@@ -2,7 +2,7 @@
  * autosave-store.js — 1.6.9 自動儲存的磁碟端（主程序用；不依賴 electron，可單元測試）。
  *
  * 資料夾：<exe 所在資料夾>\Scratch3-AI-Edu-autosave\<電腦名稱>\ ，不能寫就退回暫存資料夾下同名位置。
- * 檔案（都可以直接用程式開：sb3 用「檔案 → 從你的電腦挑選」，學習資料用 ML2Scratch「上傳學習資料」）：
+ * 檔案（都可以直接用程式開：sb3 用「檔案 → 載入專案」，學習資料用 ML2Scratch「上傳學習資料」）：
  *   autosave.sb3        作品（頁面 POST 進來，串流寫 .tmp 再 rename）
  *   autosave-ml2.json   ML2Scratch 學習資料（同上；有學習資料才有，格式與手動下載的相同）
  *   autosave.json       資訊檔：標題、時間、版號、ml2（學習資料檔是否屬於這份作品）

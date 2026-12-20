@@ -10,7 +10,7 @@ in programming contests where machines are offline.
 This repository holds the source needed to produce those executables: the Electron shell, the patch
 scripts that generate the release bundle, the tests, and the notices required by the licenses.
 
-The current release is 1.7.2. From 1.7.0 on, the executables are built from this tree.
+The current release is 1.7.3. From 1.7.0 on, the executables are built from this tree.
 
 ## Unofficial build
 
@@ -115,9 +115,18 @@ Requirements: Windows, Node.js 22, and `npm install`.
 
 1. Generate the release bundle:
    ```
-   node patch-172.js app\lib.min.js
+   node patch-173.js app\lib.min.js
    ```
-   The result must have MD5 `dac88f3394f6c4d223ff80958ef3c980`. `patch-172.js` runs `patch-171.js` (the 1.7.1 bundle, MD5 `49ff00c4dca0cca7ff095dd09438d3b6`:
+   The result must have MD5 `bdd3b579c42a1fb525643b4e705ca7bf`. `patch-173.js` runs `patch-172.js` (the 1.7.2 bundle, MD5 `dac88f3394f6c4d223ff80958ef3c980`) and adds:
+   the "count of label 1–10" blocks report 0 when the label has no examples; changing the classification interval no longer
+   restarts classification that was turned off; loading or creating a project resets the ML2Scratch settings and clears its
+   learning data; the "label" monitor shows blank when there is no result; the File menu items read 載入專案 / 儲存專案;
+   and the page accepts a project file handed over by the main process.
+   1.7.3 also changes the main process (`main.js`, `open-project.js`): starting the program with an .sb3 file loads it
+   (the competition edition loads it into the running window; the teaching edition may run several windows), and the
+   portable build unpacks into a per-launch folder (`portable.unpackDirName: true`), so a second launch no longer deletes
+   the files of the running copy.
+   `patch-172.js` runs `patch-171.js` (the 1.7.1 bundle, MD5 `49ff00c4dca0cca7ff095dd09438d3b6`:
    the 1.6.9／1.7.0 bundle from `patch-169.js`, MD5 `650aa14e84ec99adfc9cb289ced92564`, plus the ML2Scratch fix that treats a label given
    as a number as the same label as its text form) and adds two more ML2Scratch fixes: the "count of label [ ]" block
    no longer throws before any example exists, and only one classification timer runs at a time, so turning

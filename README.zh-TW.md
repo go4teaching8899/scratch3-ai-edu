@@ -9,7 +9,7 @@ Scratch3-AI-Edu 是 Scratch 3 編輯器的 Windows 離線 portable 版，內建�
 本倉庫放的是產生這些執行檔所需的原始碼：Electron 外殼、產生釋出版 bundle 的 patch 腳本、測試，
 以及各授權要求的聲明文件。
 
-目前的釋出版是 1.7.2。1.7.0 起執行檔由本樹建置。
+目前的釋出版是 1.7.3。1.7.0 起執行檔由本樹建置。
 
 ## 非官方版本
 
@@ -95,9 +95,15 @@ Scratch3-AI-Edu 是 Scratch 3 編輯器的 Windows 離線 portable 版，內建�
 
 1. 產生釋出版 bundle：
    ```
-   node patch-172.js app\lib.min.js
+   node patch-173.js app\lib.min.js
    ```
-   產出的 MD5 必須是 `dac88f3394f6c4d223ff80958ef3c980`。`patch-172.js` 會先執行 `patch-171.js`（1.7.1 的 bundle，MD5 `49ff00c4dca0cca7ff095dd09438d3b6`：
+   產出的 MD5 必須是 `bdd3b579c42a1fb525643b4e705ca7bf`。`patch-173.js` 會先執行 `patch-172.js`（1.7.2 的 bundle，MD5 `dac88f3394f6c4d223ff80958ef3c980`），再加：
+   「標籤數量1～10」沒有範例時回報 0；關閉分類後改判斷間隔不會重新開始辨識；載入或新建專案時 ML2Scratch 的設定回預設值、
+   學習資料清空；「標籤」監看框沒有結果時顯示空白；檔案選單改為「載入專案」「儲存專案」；頁面可接收主程序交來的作品檔。
+   1.7.3 另外改了主程序（`main.js`、`open-project.js`）：用 .sb3 檔啟動會載入該作品（比賽版在已開啟的視窗載入；
+   教學版可同時開多個視窗）；免安裝版每次啟動各自解壓（`portable.unpackDirName: true`），再啟動一次不會刪掉
+   執行中那一份的檔案。
+   `patch-172.js` 會先執行 `patch-171.js`（1.7.1 的 bundle，MD5 `49ff00c4dca0cca7ff095dd09438d3b6`：
    `patch-169.js` 的 1.6.9／1.7.0 bundle，MD5 `650aa14e84ec99adfc9cb289ced92564`，加上 ML2Scratch 把數字型別標籤與同樣內容的文字
    當成同一個標籤的修正），再加 ML2Scratch 的兩項修正：還沒有範例時「標籤數量[ ]」不再丟例外；
    判斷用的計時器同一時間只有一個，關閉分類後確實停止。
