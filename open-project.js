@@ -3,7 +3,7 @@
  *
  *   projectFileFromArgs  從啟動參數找出作品檔（在檔案上按右鍵→開啟檔案→選這個程式時，Windows 會把路徑當參數傳進來）
  *   openInPage           等頁面準備好，把檔案內容交給頁面的 window.__openProjectFile（patch-173）
- *   claimWindowNumber    教學版同時開第二個以上時，領一個編號（自動儲存資料夾與視窗標題用）
+ *   claimWindowNumber    教學版同時開第二個以上時，領一個編號（自動儲存資料夾用）
  */
 'use strict';
 const fs = require('fs');

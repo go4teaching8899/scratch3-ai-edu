@@ -85,7 +85,7 @@ const AUTOSAVE_MS = E2E_AUTOSAVE_MS >= 500 ? E2E_AUTOSAVE_MS : 180000;          
 // existing window instead.
 //
 // 1.7.3（D-2026-0030）：
-//   - 教學版可以同時開多個（比較作品用）：拿不到鎖也照常啟動，領一個視窗編號（自動儲存資料夾、視窗標題用）。
+//   - 教學版可以同時開多個（比較作品用）：拿不到鎖也照常啟動，領一個視窗編號（自動儲存資料夾用；標題不標編號，使用者 2026-12-20 裁定）。
 //     比賽版維持只能開一個。
 //     免安裝版外殼原本每次都解壓到同一個資料夾，而且解壓前會先清空它：程式開著時再啟動一次，
 //     正在執行那一份的檔案（resources.pak、locales…）會被刪掉，新視窗就變成一堆樣式碼文字，外殼自己也卡住。
@@ -715,7 +715,7 @@ function createWindow(port, splash) {
     // 教學版在標題列與工作列標明身分，現場一眼就能和比賽版分開。頁面每次
     // 改 document.title 都會蓋掉視窗標題，所以攔下來重組。
     if (TEACHING_EDITION) {
-        const markTitle = pageTitle => `【教學版${WINDOW_NUMBER ? '・視窗 ' + WINDOW_NUMBER : ''}】${pageTitle}`;
+        const markTitle = pageTitle => `【教學版】${pageTitle}`;
         win.setTitle(markTitle(win.getTitle()));
         win.on('page-title-updated', (event, pageTitle) => {
             event.preventDefault();
