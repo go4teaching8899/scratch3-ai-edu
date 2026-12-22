@@ -9,7 +9,7 @@ Scratch3-AI-Edu 是 Scratch 3 編輯器的 Windows 離線 portable 版，內建�
 本倉庫放的是產生這些執行檔所需的原始碼：Electron 外殼、產生釋出版 bundle 的 patch 腳本、測試，
 以及各授權要求的聲明文件。
 
-目前的釋出版是 1.7.4。1.7.0 起執行檔由本樹建置。
+目前的釋出版是 1.7.5。1.7.0 起執行檔由本樹建置。
 
 ## 非官方版本
 
@@ -95,9 +95,10 @@ Scratch3-AI-Edu 是 Scratch 3 編輯器的 Windows 離線 portable 版，內建�
 
 1. 產生釋出版 bundle：
    ```
-   node patch-174.js app\lib.min.js
+   node patch-175.js app\lib.min.js
    ```
-   產出的 MD5 必須是 `627861c7cdb72caa1ae8672de2ae9bcb`。`patch-174.js` 會先執行 `patch-173.js`（1.7.3 的 bundle，MD5 `bdd3b579c42a1fb525643b4e705ca7bf`），再改 ML2Scratch 取標籤的規則：
+   產出的 MD5 必須是 `bfc99b2fbcc929d6171676532b547dd6`。`patch-175.js` 會先執行 `patch-174.js`（1.7.4 的 bundle，MD5 `627861c7cdb72caa1ae8672de2ae9bcb`），再修正一個錯誤：
+   還沒有學習資料時，ML2Scratch「重置 [指定標籤]」不再出錯。`patch-174.js` 會先執行 `patch-173.js`（1.7.3 的 bundle，MD5 `bdd3b579c42a1fb525643b4e705ca7bf`），再改 ML2Scratch 取標籤的規則：
    最接近的 3 筆裡得票最多的標籤勝出，平手取最接近那一筆的標籤（1.7.3 以前是有得票的標籤裡排在最後的那一個）；
    還沒有辨識結果時「標籤」積木回報空字串。辨識結果可能與舊版不同。`patch-173.js` 會先執行 `patch-172.js`（1.7.2 的 bundle，MD5 `dac88f3394f6c4d223ff80958ef3c980`），再加：
    「標籤數量1～10」沒有範例時回報 0；關閉分類後改判斷間隔不會重新開始辨識；載入或新建專案時 ML2Scratch 的設定回預設值、
