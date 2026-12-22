@@ -10,7 +10,7 @@ in programming contests where machines are offline.
 This repository holds the source needed to produce those executables: the Electron shell, the patch
 scripts that generate the release bundle, the tests, and the notices required by the licenses.
 
-The current release is 1.7.3. From 1.7.0 on, the executables are built from this tree.
+The current release is 1.7.4. From 1.7.0 on, the executables are built from this tree.
 
 ## Unofficial build
 
@@ -115,9 +115,12 @@ Requirements: Windows, Node.js 22, and `npm install`.
 
 1. Generate the release bundle:
    ```
-   node patch-173.js app\lib.min.js
+   node patch-174.js app\lib.min.js
    ```
-   The result must have MD5 `bdd3b579c42a1fb525643b4e705ca7bf`. `patch-173.js` runs `patch-172.js` (the 1.7.2 bundle, MD5 `dac88f3394f6c4d223ff80958ef3c980`) and adds:
+   The result must have MD5 `627861c7cdb72caa1ae8672de2ae9bcb`. `patch-174.js` runs `patch-173.js` (the 1.7.3 bundle, MD5 `bdd3b579c42a1fb525643b4e705ca7bf`) and changes how ML2Scratch picks
+   the label: the label with the most votes among the 3 nearest examples wins, a tie goes to the label of the nearest
+   example (before 1.7.4 the last label that had any vote won), and the "label" block reports an empty string when
+   there is no result yet. Recognition results can differ from earlier versions. `patch-173.js` runs `patch-172.js` (the 1.7.2 bundle, MD5 `dac88f3394f6c4d223ff80958ef3c980`) and adds:
    the "count of label 1–10" blocks report 0 when the label has no examples; changing the classification interval no longer
    restarts classification that was turned off; loading or creating a project resets the ML2Scratch settings and clears its
    learning data; the "label" monitor shows blank when there is no result; the File menu items read 載入專案 / 儲存專案;
