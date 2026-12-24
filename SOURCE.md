@@ -81,6 +81,7 @@ a model, and camera re-attachment after the camera is turned off and on.
 | output of `node patch-173.js` (1.7.3 bundle，不在倉庫裡，可重新產生) | — | `bdd3b579c42a1fb525643b4e705ca7bf` | — | 1.7.3 釋出版 bundle |
 | output of `node patch-174.js` (1.7.4 bundle，不在倉庫裡，可重新產生) | — | `627861c7cdb72caa1ae8672de2ae9bcb` | — | 1.7.4 釋出版 bundle |
 | output of `node patch-175.js` (1.7.5 bundle，不在倉庫裡，可重新產生) | — | `bfc99b2fbcc929d6171676532b547dd6` | — | 1.7.5 釋出版 bundle |
+| output of `node patch-176.js` (1.7.6 bundle，不在倉庫裡，可重新產生) | — | `043d8d06bb0b0d22721e447ce0d5ecf5` | — | 1.7.6 釋出版 bundle |
 
 **EN.** The base bundles are compiled, minified webpack output. They are included so that the release
 bundles can be regenerated; they are not the preferred form for modification of the upstream code.
@@ -108,16 +109,17 @@ backups/lib.min.js.bak-pre142b ─┴─> patch-142d.js  (1.4.2 + camera off/on 
                                                                                 └─> patch-173.js  (ML2 project reset, menu wording, open file 換專案重設、選單文字、開檔)  = 1.7.3
                                                                                       └─> patch-174.js  (ML2 label vote rule 取標籤規則)  = 1.7.4
                                                                                             └─> patch-175.js  (ML2 reset label with no data 沒有資料時重置標籤)  = 1.7.5
+                                                                                                └─> patch-176.js  (empty values in variables and lists 變數與清單的空值)  = 1.7.6
 ```
 
 Other lines / 其他線：舊實驗線、候選版與未發布實驗版的 patch 腳本不在本倉庫。
 
-Regenerate and check the 1.7.5 bundle / 重新產生並核對 1.7.5 bundle
-(for 1.7.4 use `patch-174.js` and expect `627861c7cdb72caa1ae8672de2ae9bcb`; for 1.7.3 use `patch-173.js` and expect `bdd3b579c42a1fb525643b4e705ca7bf`; for 1.7.2 use `patch-172.js` and expect `dac88f3394f6c4d223ff80958ef3c980`; for 1.7.1 use `patch-171.js` and expect `49ff00c4dca0cca7ff095dd09438d3b6`; for 1.6.9／1.7.0 use `patch-169.js` and expect `650aa14e84ec99adfc9cb289ced92564` / 1.7.4 改用 `patch-174.js`，MD5 `627861c7cdb72caa1ae8672de2ae9bcb`；1.7.3 改用 `patch-173.js`，MD5 `bdd3b579c42a1fb525643b4e705ca7bf`；1.7.2 改用 `patch-172.js`，MD5 `dac88f3394f6c4d223ff80958ef3c980`；1.7.1 改用 `patch-171.js`，MD5 `49ff00c4dca0cca7ff095dd09438d3b6`；1.6.9／1.7.0 改用 `patch-169.js`，MD5 `650aa14e84ec99adfc9cb289ced92564`)：
+Regenerate and check the 1.7.6 bundle / 重新產生並核對 1.7.6 bundle
+(for 1.7.5 use `patch-175.js` and expect `bfc99b2fbcc929d6171676532b547dd6`; for 1.7.4 use `patch-174.js` and expect `627861c7cdb72caa1ae8672de2ae9bcb`; for 1.7.3 use `patch-173.js` and expect `bdd3b579c42a1fb525643b4e705ca7bf`; for 1.7.2 use `patch-172.js` and expect `dac88f3394f6c4d223ff80958ef3c980`; for 1.7.1 use `patch-171.js` and expect `49ff00c4dca0cca7ff095dd09438d3b6`; for 1.6.9／1.7.0 use `patch-169.js` and expect `650aa14e84ec99adfc9cb289ced92564` / 1.7.4 改用 `patch-174.js`，MD5 `627861c7cdb72caa1ae8672de2ae9bcb`；1.7.3 改用 `patch-173.js`，MD5 `bdd3b579c42a1fb525643b4e705ca7bf`；1.7.2 改用 `patch-172.js`，MD5 `dac88f3394f6c4d223ff80958ef3c980`；1.7.1 改用 `patch-171.js`，MD5 `49ff00c4dca0cca7ff095dd09438d3b6`；1.6.9／1.7.0 改用 `patch-169.js`，MD5 `650aa14e84ec99adfc9cb289ced92564`)：
 
 ```
-node patch-175.js app\lib.min.js
-certutil -hashfile app\lib.min.js MD5      (expect bfc99b2fbcc929d6171676532b547dd6)
+node patch-176.js app\lib.min.js
+certutil -hashfile app\lib.min.js MD5      (expect 043d8d06bb0b0d22721e447ce0d5ecf5)
 copy /Y backups\lib.min.js.bak-147-micfix app\lib.min.js      (restore the working tree 還原工作樹)
 ```
 
@@ -128,12 +130,12 @@ copy /Y backups\lib.min.js.bak-147-micfix app\lib.min.js      (restore the worki
 application, but are not committed because of their size. `main.js` (`setupModelInterceptor`) redirects
 the listed online URLs to these local copies. The "online URL" column is taken from that redirect table;
 "unconfirmed" means the redirect table has no entry for the file and the original download location was
-not recorded. The column "1.7.0" says whether the file is packaged into the 1.7.0 executables; 1.7.1 and 1.7.2 package the same files; 1.7.3 adds `open-project.js`; 1.7.4 and 1.7.5 package the same files as 1.7.3.
+not recorded. The column "1.7.0" says whether the file is packaged into the 1.7.0 executables; 1.7.1 and 1.7.2 package the same files; 1.7.3 adds `open-project.js`; 1.7.4, 1.7.5 and 1.7.6 package the same files as 1.7.3.
 
 **中文。** `app/cdn/`（擴充原本在執行時才下載的函式庫與模型）與 `app/static/`（Scratch 素材庫與積木圖示）是執行與打包
 所必需的，但因為體積沒有放進倉庫。`main.js` 的 `setupModelInterceptor` 把下表的線上網址轉向這些本機副本；
 「線上網址」欄取自那張轉向表，「未確認」表示轉向表沒有這個檔的項目、當初的下載位置也沒有紀錄。
-「1.7.0」欄表示該檔有沒有被打包進 1.7.0 執行檔；1.7.1、1.7.2 打包的檔相同；1.7.3 多一個 `open-project.js`；1.7.4、1.7.5 與 1.7.3 相同。
+「1.7.0」欄表示該檔有沒有被打包進 1.7.0 執行檔；1.7.1、1.7.2 打包的檔相同；1.7.3 多一個 `open-project.js`；1.7.4、1.7.5、1.7.6 與 1.7.3 相同。
 
 ### 6.1 `app/cdn/`
 
@@ -290,10 +292,10 @@ asset named `<md5>.<ext>`. Online, the editor fetches the same files from
 Requirements / 需求：Windows 10 或 11（64 位元）、Node.js 22（開發時用 22.20）、`npm install`（裝 Electron 33.2.1、electron-builder 25.1.8 與 @electron/fuses 1.8.0），
 以及第 6 節的 `app/cdn/`、`app/static/`。
 
-1. Generate the bundle / 產生 bundle：`node patch-175.js app\lib.min.js`
+1. Generate the bundle / 產生 bundle：`node patch-176.js app\lib.min.js`
 2. Edit `package.json` / 改 `package.json`：
-   - `version`：例如 `1.7.5`
-   - 加 `"displayVersion": "1.7.5"`（教學版 `"1.7.5-teaching"`）與 `"buildDate": "YYYY-MM-DD"`
+   - `version`：例如 `1.7.6`
+   - 加 `"displayVersion": "1.7.6"`（教學版 `"1.7.6-teaching"`）與 `"buildDate": "YYYY-MM-DD"`
    - 教學版另加 `"teachingEdition": true`
    - `build.win.artifactName` 與 `build.portable.artifactName` 兩處：比賽版 `Scratch3-AI-Edu-${version}-portable-competition.exe`，
      教學版 `Scratch3-AI-Edu-${version}-portable-teaching.exe`
