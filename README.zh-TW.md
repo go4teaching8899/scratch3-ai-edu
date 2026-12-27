@@ -9,7 +9,7 @@ Scratch3-AI-Edu 是 Scratch 3 編輯器的 Windows 離線 portable 版，內建�
 本倉庫放的是產生這些執行檔所需的原始碼：Electron 外殼、產生釋出版 bundle 的 patch 腳本、測試，
 以及各授權要求的聲明文件。
 
-目前的釋出版是 1.7.6。1.7.0 起執行檔由本樹建置。
+目前的釋出版是 1.7.7。1.7.0 起執行檔由本樹建置。
 
 ## 非官方版本
 
@@ -95,9 +95,9 @@ Scratch3-AI-Edu 是 Scratch 3 編輯器的 Windows 離線 portable 版，內建�
 
 1. 產生釋出版 bundle：
    ```
-   node patch-176.js app\lib.min.js
+   node patch-177.js app\lib.min.js
    ```
-   產出的 MD5 必須是 `043d8d06bb0b0d22721e447ce0d5ecf5`。`patch-176.js` 會先執行 `patch-175.js`（1.7.5 的 bundle，MD5 `bfc99b2fbcc929d6171676532b547dd6`），再加兩道保險，避免作品儲存後打不開：
+   產出的 MD5 必須是 `195c0ca351cd27f0ff876352d3d0b55a`。`patch-177.js` 會先執行 `patch-176.js`（1.7.6 的 bundle，MD5 `043d8d06bb0b0d22721e447ce0d5ecf5`），再加兩則提示與一項修正：要不到攝影機時提示可能正被其他程式或視窗使用（或找不到攝影機），下次開啟視訊會重新要求攝影機；載入的作品有用到 ML2Scratch 積木時提示目前沒有學習資料；同時出現多則提示時往下排、不重疊。搭配 `main.js` 的修改，視窗縮小或在背景時不再降速。`patch-176.js` 會先執行 `patch-175.js`（1.7.5 的 bundle，MD5 `bfc99b2fbcc929d6171676532b547dd6`），再加兩道保險，避免作品儲存後打不開：
    變數與清單裡的空值（null、undefined）存成空白文字；載入時作品檔裡變數與清單的 null 先補成空白文字再做格式檢查。`patch-175.js` 會先執行 `patch-174.js`（1.7.4 的 bundle，MD5 `627861c7cdb72caa1ae8672de2ae9bcb`），再修正一個錯誤：
    還沒有學習資料時，ML2Scratch「重置 [指定標籤]」不再出錯。`patch-174.js` 會先執行 `patch-173.js`（1.7.3 的 bundle，MD5 `bdd3b579c42a1fb525643b4e705ca7bf`），再改 ML2Scratch 取標籤的規則：
    最接近的 3 筆裡得票最多的標籤勝出，平手取最接近那一筆的標籤（1.7.3 以前是有得票的標籤裡排在最後的那一個）；

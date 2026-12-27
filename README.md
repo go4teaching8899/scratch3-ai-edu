@@ -10,7 +10,7 @@ in programming contests where machines are offline.
 This repository holds the source needed to produce those executables: the Electron shell, the patch
 scripts that generate the release bundle, the tests, and the notices required by the licenses.
 
-The current release is 1.7.6. From 1.7.0 on, the executables are built from this tree.
+The current release is 1.7.7. From 1.7.0 on, the executables are built from this tree.
 
 ## Unofficial build
 
@@ -115,9 +115,9 @@ Requirements: Windows, Node.js 22, and `npm install`.
 
 1. Generate the release bundle:
    ```
-   node patch-176.js app\lib.min.js
+   node patch-177.js app\lib.min.js
    ```
-   The result must have MD5 `043d8d06bb0b0d22721e447ce0d5ecf5`. `patch-176.js` runs `patch-175.js` (the 1.7.5 bundle, MD5 `bfc99b2fbcc929d6171676532b547dd6`) and adds two safeguards against projects that
+   The result must have MD5 `195c0ca351cd27f0ff876352d3d0b55a`. `patch-177.js` runs `patch-176.js` (the 1.7.6 bundle, MD5 `043d8d06bb0b0d22721e447ce0d5ecf5`) and adds two hints and one fix: when the camera cannot be obtained a hint says it may be in use by another program or window (or that no camera was found), and the next attempt to turn video on requests the camera again; when a loaded project uses ML2Scratch blocks a hint says there is no learning data yet; several hints shown at once are stacked instead of overlapping. Together with a change in `main.js`, the window no longer slows down while it is minimized or in the background. `patch-176.js` runs `patch-175.js` (the 1.7.5 bundle, MD5 `bfc99b2fbcc929d6171676532b547dd6`) and adds two safeguards against projects that
    cannot be opened after saving: empty values (null, undefined) in variables and lists are saved as empty strings, and null values in the
    variables and lists of a project file are replaced by empty strings before the file is validated. `patch-175.js` runs `patch-174.js` (the 1.7.4 bundle, MD5 `627861c7cdb72caa1ae8672de2ae9bcb`) and fixes one error: the ML2Scratch
    "reset [label]" block no longer throws when there is no learning data yet. `patch-174.js` runs `patch-173.js` (the 1.7.3 bundle, MD5 `bdd3b579c42a1fb525643b4e705ca7bf`) and changes how ML2Scratch picks

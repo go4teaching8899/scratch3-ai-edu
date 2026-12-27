@@ -134,6 +134,11 @@ if (!gotSingleInstanceLock && TEACHING_EDITION) {
 // Chromium 130 which fixed many renderer crash regressions; keeping these as
 // known-good Win11 workarounds in case AV/security software is still injecting.
 app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion,RendererCodeIntegrity');
+// 視窗在背景時不降速（D-2026-0037），與 createWindow 的 backgroundThrottling: false 同一件事：
+// 不降計時器、不降繪圖程序的優先權。
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 
 // 競賽公平性（2026-09-23）：硬封鎖獨立顯卡。
 //
@@ -698,6 +703,9 @@ function createWindow(port, splash) {
             contextIsolation: true,
             nodeIntegration: false,
             sandbox: false,
+            // 視窗在背景或縮小時不降速（D-2026-0037）：ML2Scratch 的辨識用計時器，
+            // 被降速後一秒只剩一次。代價是在背景時仍佔用處理器。
+            backgroundThrottling: false,
             // Camera release (stopping webcam tracks before exit so the device is
             // not left locked) is handled by a bootstrap prepended to the TOP of
             // app/lib.min.js — search for /*__camBootstrap__*/. It must run in the
