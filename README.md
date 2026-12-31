@@ -63,7 +63,7 @@ In the competition edition the discrete-GPU rule cannot be switched off from the
 ### F2 performance check
 
 Pressing F2 runs a benchmark and shows a report with an availability grade (A to D), a performance
-index (0 to 100), the program version and build date, and a "competition compliance" section.
+index (0 to 100), the program version, and a "competition compliance" section.
 
 ### Autosave (1.6.9)
 
@@ -115,9 +115,9 @@ Requirements: Windows, Node.js 22, and `npm install`.
 
 1. Generate the release bundle:
    ```
-   node patch-177.js app\lib.min.js
+   node patch-178.js app\lib.min.js
    ```
-   The result must have MD5 `195c0ca351cd27f0ff876352d3d0b55a`. `patch-177.js` runs `patch-176.js` (the 1.7.6 bundle, MD5 `043d8d06bb0b0d22721e447ce0d5ecf5`) and adds two hints and one fix: when the camera cannot be obtained a hint says it may be in use by another program or window (or that no camera was found), and the next attempt to turn video on requests the camera again; when a loaded project uses ML2Scratch blocks a hint says there is no learning data yet; several hints shown at once are stacked instead of overlapping. Together with a change in `main.js`, the window no longer slows down while it is minimized or in the background. `patch-176.js` runs `patch-175.js` (the 1.7.5 bundle, MD5 `bfc99b2fbcc929d6171676532b547dd6`) and adds two safeguards against projects that
+   The result must have MD5 `48f79e3c4a108c034c90edbb827a9a53`. `patch-178.js` runs `patch-177.js` (the bundle of the first 1.7.7 build, which did not have this fix; MD5 `195c0ca351cd27f0ff876352d3d0b55a`) and fixes ML2Scratch continuous learning exhausting graphics memory: the bundled TensorFlow.js 1.7.4 keeps every released WebGL texture in a pool and never deletes it, and each new sample needs a texture of a new size, so after a few thousand samples the graphics context was lost, the video turned grey and learning data saved afterwards was all zeros. Idle textures above a limit are now returned to the graphics card, the feature tensor of each sample is released, and when the graphics context is lost a hint is shown and learning, downloading and classifying stop. `patch-177.js` runs `patch-176.js` (the 1.7.6 bundle, MD5 `043d8d06bb0b0d22721e447ce0d5ecf5`) and adds two hints and one fix: when the camera cannot be obtained a hint says it may be in use by another program or window (or that no camera was found), and the next attempt to turn video on requests the camera again; when a loaded project uses ML2Scratch blocks a hint says there is no learning data yet; several hints shown at once are stacked instead of overlapping. Together with a change in `main.js`, the window no longer slows down while it is minimized or in the background. `patch-176.js` runs `patch-175.js` (the 1.7.5 bundle, MD5 `bfc99b2fbcc929d6171676532b547dd6`) and adds two safeguards against projects that
    cannot be opened after saving: empty values (null, undefined) in variables and lists are saved as empty strings, and null values in the
    variables and lists of a project file are replaced by empty strings before the file is validated. `patch-175.js` runs `patch-174.js` (the 1.7.4 bundle, MD5 `627861c7cdb72caa1ae8672de2ae9bcb`) and fixes one error: the ML2Scratch
    "reset [label]" block no longer throws when there is no learning data yet. `patch-174.js` runs `patch-173.js` (the 1.7.3 bundle, MD5 `bdd3b579c42a1fb525643b4e705ca7bf`) and changes how ML2Scratch picks
@@ -140,7 +140,7 @@ Requirements: Windows, Node.js 22, and `npm install`.
    1.7.2 also changes the main process: F12 no longer opens DevTools in either edition, and the portable build sets
    the dates of its unpacked files to the start time (`unpacked-files.js`).
    The changes in 1.7.0 are in the main process (`main.js`, `autosave-store.js`, `crash-log.js`, `competition-guard.js`), the packaging hook `tools/flip-fuses.js`, the license page and the icon.
-2. Edit `package.json`: set `version`, add `displayVersion` and `buildDate`, set the two `artifactName`
+2. Edit `package.json`: set `version`, add `displayVersion`, set the two `artifactName`
    entries, and for the teaching edition add `"teachingEdition": true`. The exact fields are listed in
    SOURCE.md, section 7.
 3. Package:

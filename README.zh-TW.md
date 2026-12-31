@@ -53,7 +53,7 @@ Scratch3-AI-Edu 是 Scratch 3 編輯器的 Windows 離線 portable 版，內建�
 
 ### F2 效能檢測
 
-按 F2 會跑一次效能檢測並顯示報告：可用性等級（A 到 D）、效能指數（0 到 100）、程式版本與建置日期，
+按 F2 會跑一次效能檢測並顯示報告：可用性等級（A 到 D）、效能指數（0 到 100）、程式版本，
 以及「競賽合規檢查」區塊。
 
 ### 自動儲存（1.6.9）
@@ -95,9 +95,9 @@ Scratch3-AI-Edu 是 Scratch 3 編輯器的 Windows 離線 portable 版，內建�
 
 1. 產生釋出版 bundle：
    ```
-   node patch-177.js app\lib.min.js
+   node patch-178.js app\lib.min.js
    ```
-   產出的 MD5 必須是 `195c0ca351cd27f0ff876352d3d0b55a`。`patch-177.js` 會先執行 `patch-176.js`（1.7.6 的 bundle，MD5 `043d8d06bb0b0d22721e447ce0d5ecf5`），再加兩則提示與一項修正：要不到攝影機時提示可能正被其他程式或視窗使用（或找不到攝影機），下次開啟視訊會重新要求攝影機；載入的作品有用到 ML2Scratch 積木時提示目前沒有學習資料；同時出現多則提示時往下排、不重疊。搭配 `main.js` 的修改，視窗縮小或在背景時不再降速。`patch-176.js` 會先執行 `patch-175.js`（1.7.5 的 bundle，MD5 `bfc99b2fbcc929d6171676532b547dd6`），再加兩道保險，避免作品儲存後打不開：
+   產出的 MD5 必須是 `48f79e3c4a108c034c90edbb827a9a53`。`patch-178.js` 會先執行 `patch-177.js`（1.7.7 第一次建置的 bundle，還沒有這項修正；MD5 `195c0ca351cd27f0ff876352d3d0b55a`），再修正 ML2Scratch 連續學習把顯示卡記憶體用完的問題：內含的 TensorFlow.js 1.7.4 會把釋放的 WebGL 材質全部留在池子裡、從不刪除，而每多學一筆就需要一塊新尺寸的材質，學到數千筆時繪圖環境遺失、視訊畫面變灰，之後儲存的學習資料全是 0。現在閒置材質超過上限就還給顯示卡、每筆學完釋放特徵張量；繪圖環境遺失時跳提示，並停止學習、下載與辨識。`patch-177.js` 會先執行 `patch-176.js`（1.7.6 的 bundle，MD5 `043d8d06bb0b0d22721e447ce0d5ecf5`），再加兩則提示與一項修正：要不到攝影機時提示可能正被其他程式或視窗使用（或找不到攝影機），下次開啟視訊會重新要求攝影機；載入的作品有用到 ML2Scratch 積木時提示目前沒有學習資料；同時出現多則提示時往下排、不重疊。搭配 `main.js` 的修改，視窗縮小或在背景時不再降速。`patch-176.js` 會先執行 `patch-175.js`（1.7.5 的 bundle，MD5 `bfc99b2fbcc929d6171676532b547dd6`），再加兩道保險，避免作品儲存後打不開：
    變數與清單裡的空值（null、undefined）存成空白文字；載入時作品檔裡變數與清單的 null 先補成空白文字再做格式檢查。`patch-175.js` 會先執行 `patch-174.js`（1.7.4 的 bundle，MD5 `627861c7cdb72caa1ae8672de2ae9bcb`），再修正一個錯誤：
    還沒有學習資料時，ML2Scratch「重置 [指定標籤]」不再出錯。`patch-174.js` 會先執行 `patch-173.js`（1.7.3 的 bundle，MD5 `bdd3b579c42a1fb525643b4e705ca7bf`），再改 ML2Scratch 取標籤的規則：
    最接近的 3 筆裡得票最多的標籤勝出，平手取最接近那一筆的標籤（1.7.3 以前是有得票的標籤裡排在最後的那一個）；
@@ -114,7 +114,7 @@ Scratch3-AI-Edu 是 Scratch 3 編輯器的 Windows 離線 portable 版，內建�
    1.7.2 另外改了主程序：兩個版本按 F12 都不再開啟開發者工具；免安裝版啟動時把解壓出來的檔案日期
    改成啟動當下（`unpacked-files.js`）。
    1.7.0 的改動在主程序（`main.js`、`autosave-store.js`、`crash-log.js`、`competition-guard.js`）、打包掛勾 `tools/flip-fuses.js`、授權頁與圖示。
-2. 改 `package.json`：設 `version`，加 `displayVersion` 與 `buildDate`，改兩處 `artifactName`；教學版另加 `"teachingEdition": true`。
+2. 改 `package.json`：設 `version`，加 `displayVersion`，改兩處 `artifactName`；教學版另加 `"teachingEdition": true`。
    確切欄位列在 SOURCE.md 第 7 節。
 3. 打包：
    ```
